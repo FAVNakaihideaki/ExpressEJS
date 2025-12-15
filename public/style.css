@@ -1,0 +1,160 @@
+/* ==========================
+   全体レイアウト
+========================== */
+body {
+  font-family: 'Segoe UI', Roboto, sans-serif;
+  background: #f6f7fb;
+  color: #333;
+  margin: 0;
+  padding: 0;
+}
+
+/* コンテナ */
+.container {
+  max-width: 600px;
+  margin: 50px auto;
+  background: #fff;
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* ==========================
+   見出し・ボタン
+========================== */
+h1 {
+  text-align: center;
+  color: #444;
+  margin-bottom: 20px;
+}
+
+h2 {
+  border-bottom: 2px solid #0078ff;
+  padding-bottom: 4px;
+  margin-top: 30px;
+  color: #0078ff;
+}
+
+button {
+  cursor: pointer;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  background: #0078ff;
+  color: white;
+  font-weight: bold;
+  transition: background 0.3s;
+}
+
+button:hover {
+  background: #005ecb;
+}
+
+#logoutBtn {
+  float: right;
+  background: #ff5959;
+}
+
+#logoutBtn:hover {
+  background: #e04646;
+}
+
+/* ==========================
+   Todo入力欄・リスト
+========================== */
+#newItem {
+  width: 70%;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  margin-right: 5px;
+}
+
+#itemList {
+  list-style: none;
+  padding: 0;
+  margin-top: 10px;
+}
+
+#itemList li {
+  background: #f9f9f9;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: background 0.2s;
+}
+
+#itemList li:hover {
+  background: #eef6ff;
+}
+
+.itemText {
+  font-size: 16px;
+}
+
+.btn-group button {
+  margin-left: 5px;
+}
+
+/* ==========================
+   スマホ対応
+========================== */
+@media (max-width: 480px) {
+  .container {
+    margin: 20px;
+    padding: 20px;
+  }
+
+  #newItem {
+    width: 100%;
+    margin-bottom: 8px;
+  }
+
+  button {
+    width: 100%;
+  }
+}
+
+/* 完了チェックアイテム */
+.completed .itemText {
+  text-decoration: line-through;
+  color: #999;
+  opacity: 0.7;
+}
+
+/* チェックボックス */
+.itemCheckbox {
+  margin-right: 10px;
+}
+
+/* 削除アニメーション */
+.fade-out {
+  opacity: 0;
+  transform: translateX(50px);
+  transition: all 0.3s ease;
+}
+
+/* 追加時フェードイン */
+.fade-in {
+  opacity: 0;
+  transform: translateY(-10px);
+  animation: fadeIn 0.3s forwards;
+}
+
+@keyframes fadeIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* チェック時アニメーション */
+.completed .itemText {
+  text-decoration: line-through;
+  color: #999;
+  opacity: 0.7;
+  transition: all 0.3s;
+}

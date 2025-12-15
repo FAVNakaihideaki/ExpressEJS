@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="container">
+    <h1><%= title %></h1>
+    <button id="logoutBtn">ログアウト</button>
+
+    <h2>新規追加</h2>
+    <input type="text" id="newItem" placeholder="テキスト入力">
+    <button id="addBtn">追加</button>
+
+    <h2>一覧</h2>
+    <ul id="itemList"></ul>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) {
+      alert('ログインしてください');
+      window.location.href = '/login';
+    }
+
+    // 初期表示
+    async function loadTodos() {
+      const res = await fetch('/api/todos', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const items = await res.json();
+      const list = document.getElementById('itemList');
+      list.innerHTML = '';
+
+      items.forEach(item => {
+        const li = document.createElement('li');
+        li.dataset.id = item.id;
+        li.className = item.completed ? 'completed' : '';
+        li.innerHTML = `
+          <div style="display:flex; align-items:center;">
+            <input type="checkbox" class="itemCheckbox" ${item.completed ? 'checked' : ''}>
+            <span class="itemText">${item.text}</span>
+          </div>
+          <div class="btn-group">
+            <button class="edit-btn">編集</button>
+            <button class="delete-btn">削除</button>
+          </div>
+        `;
+        list.appendChild(li);
+        addItemEventListeners(li);
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', loadTodos);
+
+    // ログアウト
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('token');
+      window.location.href = '/login';
+    });
+
+    // 新規追加
+    document.getElementById('addBtn').addEventListener('click', async () => {
+      const text = document.getElementById('newItem').value.trim();
+      if (!text) return alert('テキストを入力してください');
+
+      const res = await fetch('/api/todos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ text })
+      });
+      if (res.ok) {
+        document.getElementById('newItem').value = '';
+        loadTodos();
+      } else {
+        const err = await res.json();
+        alert(err.error || '追加に失敗');
+      }
+    });
+
+    // アイテム操作
+    function addItemEventListeners(li) {
+      const id = li.dataset.id;
+
+      // 削除
+      li.querySelector('.delete-btn').addEventListener('click', async () => {
+        await fetch(`/api/todos/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+        li.remove();
+      });
+
+      // 編集
+      li.querySelector('.edit-btn').addEventListener('click', async () => {
+        const newText = prompt('編集してください', li.querySelector('.itemText').textContent);
+        if (!newText) return;
+        await fetch(`/api/todos/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify({ text: newText })
+        });
+        li.querySelector('.itemText').textContent = newText;
+      });
+
+      // 完了チェック
+      li.querySelector('.itemCheckbox').addEventListener('change', async () => {
+        const completed = li.querySelector('.itemCheckbox').checked;
+        await fetch(`/api/todos/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify({ completed })
+        });
+        li.classList.toggle('completed', completed);
+      });
+    }
+  </script>
+</body>
+</html>

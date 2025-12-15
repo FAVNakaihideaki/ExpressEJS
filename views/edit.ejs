@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="container">
+    <h1><%= title %></h1>
+    <form action="/update/<%= item.id %>" method="POST" class="form">
+      <input class="input" type="text" name="text" value="<%= item.text %>">
+      <button class="btn" type="submit">保存</button>
+    </form>
+    <a class="link-btn" href="/">戻る</a>
+  </div>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .error-msg { color: red; text-align: center; margin-top: 10px; }
+    .success-msg { color: green; text-align: center; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>パスワードリセット要求</h2>
+
+    <form id="resetRequestForm" class="form">
+      <input class="input" type="text" name="username" placeholder="ユーザー名" required>
+      <button class="btn" type="submit">リセットリンクを送信</button>
+    </form>
+
+    <p id="msg" class="error-msg"></p>
+
+    <p><a class="link-btn" href="/login">ログイン画面に戻る</a></p>
+  </div>
+
+  <script>
+    const form = document.getElementById('resetRequestForm');
+    const msg = document.getElementById('msg');
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      msg.textContent = '';
+      msg.className = 'error-msg';
+
+      const username = form.username.value.trim();
+      if (!username) return;
+
+      const res = await fetch('/api/request-reset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username })
+      });
+
+      const json = await res.json();
+      if (res.ok) {
+        msg.textContent = json.message;
+        msg.className = 'success-msg';
+      } else {
+        msg.textContent = json.message || 'エラーが発生しました';
+      }
+    });
+  </script>
+</body>
+</html>
